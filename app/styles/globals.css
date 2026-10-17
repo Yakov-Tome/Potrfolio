@@ -239,11 +239,12 @@ main {
   padding-bottom: 48px;
 }
 
-/* The closing region owns the whole distance down to the copyright row: the
-   reference measures 456 tall for 245 of columns, a 192px gap and a 19px row,
-   so the gap is the footer's top padding and the section contributes nothing. */
-.section--flush-bottom {
-  padding-bottom: 0;
+/* The closing region contributes no padding of its own, because it no longer
+   sits on the page: it is inside the footer panel, and the panel's own
+   192px/96px top padding is the space above the columns. Left on `.section`'s
+   padding-block it would come to 384. */
+.section--in-footer {
+  padding-block: 0;
 }
 
 /* The closing region's links. Measured on the build at 1440: 24px/400 on a 48px
@@ -761,4 +762,177 @@ html[dir="rtl"] .link-underline {
 .decor {
   pointer-events: none;
   user-select: none;
+}
+
+/* The Details block, built as the design's Pricing card.
+ *
+ * Straight off the Framer file — the "About Card" component behind the
+ * Subscription Plans, which is the one card in this design that carries a list
+ * of facts rather than a paragraph:
+ *
+ *   outer frame   r48 · pad 24 · fill rgba(102,112,255,0.05)   (--tint)
+ *   inner stack   r24 · pad 24 · fill White · column, gap 24
+ *     title       Heading 3, Black
+ *     lead        Span — 14px/1.4em weight 500, Gray/30
+ *     list        column, gap 12, one "Check Line" per item
+ *
+ * and a Check Line is a row, gap 8, aligned to the top of its first line:
+ *
+ *   bullet        r48 · pad 6 (5 on the Mobile variant) · fill Green/70,
+ *                 holding a 7x7 r24 dot of Green/40 — so 19px across, a 6px
+ *                 ring around a 7px core, and 17px below 810
+ *   text          Body Small, Gray/30, taking the rest of the row
+ *
+ * The built page agrees: 19/6/7 at 1440 and 900, 17/5/7 at 390. It is worth
+ * saying how nearly it did not. Probed on the way past, the same bullet reads
+ * 15.2 with a 5.6 core — exactly 0.8 of every number — because the card was
+ * still in the design's standard 0.8 -> 1.0 entrance. Scroll to a thing and let
+ * it settle before believing a measurement of it.
+ *
+ * A row here holds a label AND a value where the design's holds one sentence,
+ * so the label takes the card's own lead style and the value the Check Line's.
+ * Nothing new is invented: both styles are already in the card.
+ *
+ * This replaces a two-column `auto 1fr` grid that could not survive the tablet
+ * band — the label track took what "Development & Automation" needed and the
+ * eight rows came to 1687px inside a 900px slot. Stacked inside a card, the
+ * width problem does not arise at any size. */
+.info-card {
+  width: 100%;
+  border-radius: var(--radius-card);
+  padding: 24px;
+  background: var(--tint);
+}
+
+.info-card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+  border-radius: var(--radius-inner);
+  padding: 24px;
+  background: var(--color-white);
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+/* A row is the label with its bullet, and the value under it. The design's own
+   row is one sentence; ours is a pair, so the label takes the card's lead style
+   and the value the Check Line's, and they sit 2px apart so they read as one
+   thing rather than as two rows. */
+.info-list > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.info-list > div > dt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* The bullet lives inside the <dt> rather than beside it, and is a real element
+   rather than a ::before. Inside a <dl>, a wrapping div may hold nothing but dt
+   and dd, so a sibling <span> would have been invalid markup — and a pseudo
+   element would have been invisible to every probe that measures this page,
+   which for this project is the more expensive of the two. */
+.info-bullet {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border: 6px solid var(--color-green-70);
+  border-radius: 48px;
+  background: var(--color-green-40);
+}
+
+/* The value lines up under the label's text, not under its bullet: 19 + the
+   row's 8px gap. */
+.info-list > div > dd {
+  padding-inline-start: 27px;
+}
+
+@media (max-width: 809px) {
+  /* The card's Mobile variant draws the bullet at pad 5 rather than 6 — 17px
+     across, around the same 7px core. */
+  .info-bullet {
+    width: 17px;
+    height: 17px;
+    border-width: 5px;
+  }
+
+  .info-list > div > dd {
+    padding-inline-start: 25px;
+  }
+}
+
+/* ------------------------------------------------------------- the footer */
+
+/* The closing panel. Gray/98 with the top corners rounded and the bottom ones
+   square, because it runs off the end of the page — measured on the reference
+   at 48px 48px 0 0 in all three bands.
+
+   `position: relative` so the name at the bottom has something to anchor to,
+   and `overflow: hidden` so the corners actually clip it.
+
+   The height is the design's own. The Framer file has this as "Contact Scroll
+   Section", and it is the one part of the footer the canvas still holds — the
+   frame is there at all three breakpoints, empty, because the content lives on
+   a page the bridge cannot see:
+
+     Desktop  1200x800   h:100vh   pos:absolute r:0 b:0 l:0  overflow:hidden
+     Tablet    810x1080  h:100vh   same
+     Phone     390x1053  h:1053px  same
+
+   So a full viewport from 810 up — which is exactly what the published build
+   measures, a 900-tall panel at a 900-tall viewport — and a fixed block at
+   phone.
+
+   Two deliberate departures. It is `min-height`, not `height`: the authored
+   100vh is safe for their content at their sizes, and a hard height would clip
+   ours the moment a Hebrew column wraps one line further on a short laptop.
+   And the phone panel is left content-height with a deep bottom padding rather
+   than pinned to 1053px: that number is the height their four stacked columns
+   come to, and ours are three — copying it would buy 240px of empty gray, which
+   reproduces their measurement rather than their design. */
+.footer-panel {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-gray-98);
+  border-radius: 48px 48px 0 0;
+  padding: 96px var(--page-gutter) 192px;
+}
+
+@media (min-width: 810px) {
+  .footer-panel {
+    min-height: 100svh;
+    padding: 192px var(--page-gutter) 0;
+  }
+}
+
+/* The name, pinned to the bottom edge and cropped by it. The heights are the
+   reference's clip boxes: 50 at 390, 80 at 810-1199, 160 from 1200. The type
+   inside is taller than every one of them, which is the point — the letters
+   are cut off by the bottom of the page. */
+.footer-mark {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 50px;
+  overflow: hidden;
+  color: var(--color-black);
+  line-height: 0;
+}
+
+@media (min-width: 810px) {
+  .footer-mark { height: 80px; }
+}
+
+@media (min-width: 1200px) {
+  .footer-mark { height: 160px; }
 }

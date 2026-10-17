@@ -10,6 +10,11 @@ import { site } from "@/lib/content";
  * because it carries the call to action as well as the details. 192px below the
  * columns sits the copyright row, which is Footer.jsx.
  *
+ * These columns are not a section of the page in their own right: the layout
+ * renders them INSIDE <Footer>, because the reference's <footer> is the whole
+ * tinted closing panel and these are its top half. They keep their own id so
+ * the nav's Contact link and its scroll-spy still find them.
+ *
  * There is no tinted card here and nothing is centred: the reference's closing
  * region is plain left-aligned columns. This used to be a centred tint-card
  * panel, which was the rebuild's own invention.
@@ -38,7 +43,7 @@ export default function Contact({ t, locale }) {
   ];
 
   return (
-    <section id="contact" className="section section--flush-bottom">
+    <section id="contact" className="section section--in-footer">
       {/* Below 810 this is a two-column GRID with a 48px gap and the first
           column spanning both — measured on the reference at 390: columns
           155px 155px in a 358 block, children 358/155/155/155. From 810 it is a

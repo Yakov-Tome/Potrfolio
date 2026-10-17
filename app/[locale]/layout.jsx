@@ -2,6 +2,7 @@ import { Public_Sans, Heebo, Rubik } from "next/font/google";
 import { LOCALES, getDictionary, isRtl, site } from "@/lib/content";
 import Nav from "@/components/ui/Nav";
 import Footer from "@/components/ui/Footer";
+import Contact from "@/components/sections/Contact";
 import SmoothScroll from "@/components/motion/SmoothScroll";
 import "@/app/styles/globals.css";
 
@@ -65,7 +66,15 @@ export default async function LocaleLayout({ children, params }) {
         <SmoothScroll />
         <Nav locale={locale} t={t} />
         <main>{children}</main>
-        <Footer locale={locale} t={t} />
+        {/* The closing columns live INSIDE the footer, because in the
+            reference the <footer> is the whole closing panel — the tinted,
+            round-topped block that carries the columns, the copyright row and
+            the name across the bottom — rather than just the last line of it.
+            They are passed as children so the section keeps its own id="contact"
+            for the nav, and so the panel is the same on every route. */}
+        <Footer locale={locale} t={t}>
+          <Contact t={t} locale={locale} />
+        </Footer>
       </body>
     </html>
   );

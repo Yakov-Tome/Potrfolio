@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Shape3D from "@/components/ui/Shape3D";
 import { motion, useReducedMotion } from "framer-motion";
-import { experience, education, site } from "@/lib/content";
+import { experience, education } from "@/lib/content";
 
 /**
  * Experience, education and details, laid out as the Framer "Services Section".
@@ -116,12 +116,24 @@ export default function Resume({ t, locale }) {
     {
       key: "info",
       title: t.info.title,
-      meta: `${t.info.country}: ${t.info.countryValue} · ${t.info.languages}: ${t.info.languagesValue}`,
+      // An em dash between the two facts, not the "·" the other slots use for
+      // "Company · Dates": the languages are themselves a "·" list now, and one
+      // separator doing both jobs would read as three items rather than two.
+      meta: `${t.info.country}: ${t.info.countryValue} — ${t.info.languages}: ${t.info.languagesValue}`,
+      // The name and the role are the card's own heading and subheading, the
+      // way "Essential Plan" and the line under it head a Pricing card. They are
+      // not repeated as rows: a "Full Name" bullet whose value is the name,
+      // under a card titled with the name, says it twice.
+      cardTitle: t.info.fullNameValue,
+      cardLead: t.info.roleValue,
       pairs: [
-        [t.info.fullName, site.name],
-        [t.info.role, t.info.roleValue],
         [t.info.experienceLabel, t.info.experienceValue],
-        [t.info.specialties, t.info.specialtiesValue],
+        // Three lists where there used to be one "Specialties": the platforms,
+        // the code, and what the work itself is. Location and Languages are not
+        // repeated here — they are the blue line above the block.
+        [t.info.itExpertise, t.info.itExpertiseValue],
+        [t.info.development, t.info.developmentValue],
+        [t.info.strengths, t.info.strengthsValue],
         [t.info.freelance, t.info.freelanceValue],
         // From the CV's own Hobbies block. The phone number on it is
         // deliberately NOT here: publishing a personal number is a decision
@@ -185,7 +197,14 @@ export default function Resume({ t, locale }) {
               <div
                 key={item.key}
                 ref={(el) => (slotsRef.current[i] = el)}
-                className="relative flex h-[100svh] flex-col items-center gap-12 pt-12 md:gap-[10px] md:ps-6 md:pb-6 md:pt-[146px]"
+                // `min-h`, not `h`. The design's slot is exactly 100vh and for
+                // six of these it still is — nothing here is tall enough to
+                // change that. Details is: eight label/value rows at a short
+                // viewport come to more than the slot, and with a fixed height
+                // they did not spill harmlessly, they painted over the slot
+                // below. A floor keeps the rhythm where the content fits and
+                // gives way where it does not.
+                className="relative flex min-h-[100svh] flex-col items-center gap-12 pt-12 md:gap-[10px] md:ps-6 md:pb-6 md:pt-[146px]"
               >
                 {/* Below 810 the slot carries its own number and title, which is
                     exactly what the Phone frame turns on per Description. */}
@@ -199,14 +218,25 @@ export default function Resume({ t, locale }) {
                 <div className="w-full">
                   <p className="t-span mb-2 text-blue-70">{item.meta}</p>
                   {item.pairs ? (
-                    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
-                      {item.pairs.map(([k, v]) => (
-                        <div key={k} className="contents">
-                          <dt className="t-body-big text-gray-50">{k}</dt>
-                          <dd className="t-body-big m-0 text-gray-30">{v}</dd>
-                        </div>
-                      ))}
-                    </dl>
+                    // The Pricing card, carrying the CV's details instead of a
+                    // plan's features. Contract in globals.css.
+                    <div className="info-card">
+                      <div className="info-card-body">
+                        <p className="t-h3 m-0">{item.cardTitle}</p>
+                        <p className="t-span m-0">{item.cardLead}</p>
+                        <dl className="info-list m-0">
+                          {item.pairs.map(([k, v]) => (
+                            <div key={k}>
+                              <dt className="t-span">
+                                <span className="info-bullet" aria-hidden="true" />
+                                {k}
+                              </dt>
+                              <dd className="t-body-small m-0">{v}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    </div>
                   ) : (
                     <p className="t-body-big text-start">{item.body}</p>
                   )}
@@ -238,12 +268,15 @@ export default function Resume({ t, locale }) {
                   )}
                 </div>
 
-                {/* No decorative render on a slot that shows a certificate.
-                    The certificate takes the column's full width and comes to
-                    607px tall at 1440, which runs 210px into the shape's box —
-                    measured. One of them has to give, and it is not the
-                    content. The other five slots keep theirs. */}
-                {!item.image && <Shape shape={SHAPES[i % SHAPES.length]} reduce={reduce} />}
+                {/* No decorative render on the two slots whose content reaches
+                    the bottom of the box. The certificate takes the column's
+                    full width and comes to 607px tall at 1440, which runs 210px
+                    into the shape's box; Details is now eight label/value rows
+                    and ends 24px off the slot's bottom edge, so the star was
+                    painting across "Freelance" and "Interests" — measured, and
+                    visible in the screenshot. One of them has to give, and it is
+                    not the content. The other five slots keep theirs. */}
+                {!item.image && !item.pairs && <Shape shape={SHAPES[i % SHAPES.length]} reduce={reduce} />}
               </div>
             ))}
           </div>
